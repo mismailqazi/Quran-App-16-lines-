@@ -1,0 +1,67 @@
+// Basic version that you can test quickly
+package com.quran.app;
+
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Bundle;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.lang.reflect.Type;
+import java.util.HashSet;
+import java.util.Set;
+
+public class MainActivity extends AppCompatActivity {
+    private ImageView quranPage;
+    private int currentPage = 1;
+    private Set<Integer> bookmarks = new HashSet<>();
+    
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        
+        quranPage = findViewById(R.id.quran_page);
+        loadPage(currentPage);
+        
+        quranPage.setOnClickListener(v -> toggleBookmark());
+    }
+    
+    private void loadPage(int page) {
+        int color = Color.HSVToColor(new float[]{(page * 10) % 360, 0.7f, 0.9f});
+        quranPage.setImageDrawable(new ColorDrawable(color));
+        setTitle("Quran - Page " + page);
+    }
+    
+    private void toggleBookmark() {
+        if (bookmarks.contains(currentPage)) {
+            bookmarks.remove(currentPage);
+            Toast.makeText(this, "Bookmark removed", Toast.LENGTH_SHORT).show();
+        } else {
+            bookmarks.add(currentPage);
+            Toast.makeText(this, "Bookmark added", Toast.LENGTH_SHORT).show();
+        }
+    }
+    
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            float x = event.getX();
+            if (x > getWindowManager().getDefaultDisplay().getWidth() / 2) {
+                // Right side - next page
+                if (currentPage < 604) currentPage++;
+            } else {
+                // Left side - previous page
+                if (currentPage > 1) currentPage--;
+            }
+            loadPage(currentPage);
+            return true;
+        }
+        return super.onTouchEvent(event);
+    }
+}
